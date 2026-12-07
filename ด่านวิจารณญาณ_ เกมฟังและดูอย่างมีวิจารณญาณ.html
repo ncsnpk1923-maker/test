@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ด่านวิจารณญาณ: เกมฟังและดูอย่างมีวิจารณญาณ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;700&family=Sarabun:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#e8f4f1; --surface:#ffffff; --ink:#173b3f; --muted:#52797c; --line:#b9d8d3;
+  --teal:#1d7f8a; --teal-ink:#ffffff; --sun:#f5a623; --sun-ink:#3a2500;
+  --ok:#1f8f55; --ok-bg:#dcf3e5; --bad:#c43d3d; --bad-bg:#fbe3e1;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f2427; --surface:#17353a; --ink:#e6f4f2; --muted:#9cc3c0; --line:#2b5459;
+    --teal:#4cc0cc; --teal-ink:#06262a; --sun:#f7b84a; --sun-ink:#2e1d00;
+    --ok:#6fdc9f; --ok-bg:#1b4a33; --bad:#ff8f8a; --bad-bg:#52262a;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f2427; --surface:#17353a; --ink:#e6f4f2; --muted:#9cc3c0; --line:#2b5459;
+  --teal:#4cc0cc; --teal-ink:#06262a; --sun:#f7b84a; --sun-ink:#2e1d00;
+  --ok:#6fdc9f; --ok-bg:#1b4a33; --bad:#ff8f8a; --bad-bg:#52262a;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Sarabun","Noto Sans Thai","Tahoma",sans-serif;font-size:18px;line-height:1.6}
+h1,h2,.display{font-family:"Prompt","Sarabun","Tahoma",sans-serif;font-weight:700;line-height:1.3;margin:0}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 40px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+
+/* start + end screens */
+.hero{background:var(--teal);color:var(--teal-ink);border-radius:20px 20px 20px 4px;padding:28px 24px;margin-top:12px}
+.hero h1{font-size:2rem}
+.hero p{margin:10px 0 0}
+.rules{list-style:none;padding:0;margin:20px 0;display:grid;gap:10px}
+.rules li{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:10px 14px}
+.btn{display:inline-block;border:0;border-radius:999px;padding:12px 28px;background:var(--sun);color:var(--sun-ink);font-family:"Prompt","Sarabun",sans-serif;font-weight:700;font-size:1.05rem}
+.btn:active{transform:scale(.97)}
+
+/* HUD */
+.hud{display:flex;align-items:center;gap:12px;margin:8px 0 16px}
+.meter{flex:1;height:14px;background:var(--surface);border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--teal);transition:width .35s}
+.hud b{font-family:"Prompt",sans-serif;white-space:nowrap}
+.streak{color:var(--sun);font-family:"Prompt",sans-serif;font-weight:700;min-width:3.5em;text-align:right}
+
+/* question */
+.chip{display:inline-block;background:var(--sun);color:var(--sun-ink);border-radius:999px;padding:2px 14px;font-size:.85rem;font-weight:600;margin-bottom:10px}
+.msg{background:var(--surface);border:2px solid var(--teal);border-radius:20px 20px 20px 4px;padding:18px 20px;margin-bottom:16px}
+.msg .q{font-family:"Prompt","Sarabun",sans-serif;font-weight:500;font-size:1.15rem}
+.msg .quote{margin:10px 0 0;padding:8px 14px;border-left:5px solid var(--sun);background:var(--bg);border-radius:0 10px 10px 0;color:var(--ink)}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:12px 16px;transition:border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--teal)}
+.opt:disabled{cursor:default}
+.opt.ok{background:var(--ok-bg);border-color:var(--ok)}
+.opt.bad{background:var(--bad-bg);border-color:var(--bad)}
+.opt .mark{float:right;font-weight:700;margin-left:8px}
+.fb{margin-top:14px;border-radius:14px;padding:12px 16px;border:2px solid var(--line);background:var(--surface)}
+.fb.ok{border-color:var(--ok)} .fb.bad{border-color:var(--bad)}
+.fb strong{font-family:"Prompt",sans-serif}
+.next{margin-top:14px;text-align:right}
+
+/* result */
+.score{font-family:"Prompt",sans-serif;font-size:3rem;font-weight:700;margin:6px 0 0}
+.review{margin-top:18px;display:grid;gap:10px}
+.review div{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;font-size:.95rem}
+.review b{color:var(--bad)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap" id="app" aria-live="polite"></main>
+
+<script>
+var Q = [
+ {t:"ความหมาย", q:"“การฟังและดูอย่างมีวิจารณญาณ” หมายถึงข้อใด", o:["ฟังและดูให้ครบทุกตอนโดยไม่ข้าม","ฟังและดูโดยใช้สติปัญญาวิเคราะห์ไตร่ตรองสารอย่างรอบคอบ","ฟังและดูแล้วเชื่อทันทีถ้าคนส่วนใหญ่เชื่อ","ฟังและดูเพื่อความบันเทิงอย่างเดียว"], a:1, e:"วิจารณญาณคือการพิจารณาว่าสารที่ได้รับถูกต้อง เหมาะสม และน่าเชื่อถือหรือไม่"},
+ {t:"กระบวนการ", q:"ขั้นที่ ๒ ของกระบวนการฟังและดู ซึ่งเป็นขั้นที่มีวิจารณญาณ ประกอบด้วยข้อใด", o:["ได้ยิน + ได้เห็น","รับรู้ + เข้าใจ","วิเคราะห์ + ใคร่ครวญ + วินิจฉัย + ประเมินค่า","จดจำ + ท่องจำ + ทวนซ้ำ"], a:2, e:"ขั้นที่ ๑ คือได้ยิน ได้เห็น รับรู้ และเข้าใจ ส่วนขั้นที่ ๒ ต้องวิเคราะห์ ใคร่ครวญ วินิจฉัย ประเมินค่า แล้วจึงใช้ประโยชน์"},
+ {t:"ข้อเท็จจริงหรือข้อคิดเห็น", q:"ข้อความต่อไปนี้เป็นข้อเท็จจริงหรือข้อคิดเห็น", quote:"“วัดอรุณฯ ตั้งอยู่ริมฝั่งแม่น้ำเจ้าพระยา”", o:["ข้อเท็จจริง ตรวจสอบได้","ข้อคิดเห็น เพราะเป็นความรู้สึกของผู้เขียน"], a:0, e:"ที่ตั้งของวัดตรวจสอบได้จากแผนที่หรือแหล่งข้อมูลทางการ จึงเป็นข้อเท็จจริง"},
+ {t:"ข้อเท็จจริงหรือข้อคิดเห็น", q:"ข้อความต่อไปนี้เป็นข้อเท็จจริงหรือข้อคิดเห็น", quote:"“วัดอรุณฯ เป็นวัดที่สวยที่สุดในประเทศไทย”", o:["ข้อเท็จจริง เพราะมีคนไปเที่ยวมาก","ข้อคิดเห็น เพราะความสวยแต่ละคนวัดไม่เหมือนกัน"], a:1, e:"คำว่า “สวยที่สุด” เป็นการตัดสินตามความรู้สึก แต่ละคนอาจเห็นต่างกัน จึงเป็นข้อคิดเห็น"},
+ {t:"สารโน้มน้าวใจ", q:"เห็นโฆษณาว่า “ลดน้ำหนัก ๑๐ กิโลกรัมใน ๗ วัน ไม่ต้องออกกำลังกาย” ผู้ฟังที่มีวิจารณญาณควรทำอะไรเป็นอันดับแรก", o:["สั่งซื้อทันทีก่อนของหมด","แชร์ให้เพื่อนทุกคน","ตรวจสอบความน่าเชื่อถือและความเป็นไปได้ของสารนั้น","เชื่อ เพราะดาราที่โฆษณาดูน่าไว้ใจ"], a:2, e:"สารโน้มน้าวใจต้องพิจารณาเจตนาของผู้พูด ความน่าเชื่อถือ และประโยชน์ที่ได้ ก่อนตัดสินใจ"},
+ {t:"ประเภทของสาร", q:"บทความเรื่อง “มองโลกในแง่ดี: คนมีความสุขคือคนที่มีความหวังเต็มเปี่ยม” มีจุดมุ่งหมายเพื่อยกระดับจิตใจผู้อ่าน จัดเป็นสารประเภทใด", o:["สารที่ให้ความรู้","สารจรรโลงใจ","สารโน้มน้าวใจ","สารโฆษณา"], a:1, e:"สารจรรโลงใจเน้นให้กำลังใจและยกระดับจิตใจ ผู้ฟังต้องวิเคราะห์ว่าจรรโลงใจด้านใดและสมเหตุสมผลหรือไม่"},
+ {t:"กลวิธีโน้มน้าว", q:"ผู้อำนวยการกล่าวกับผู้ปกครองว่า “วันนี้ผมไม่ได้มาในฐานะผู้อำนวยการ แต่มาในฐานะพ่อคนหนึ่ง” ผู้พูดใช้วิธีโน้มน้าวใจแบบใด", o:["ทำให้ผู้ฟังรู้สึกว่าผู้พูดอยู่ในสถานภาพเดียวกับตน","ขู่ให้ผู้ฟังกลัว","ยกสถิติจากงานวิจัยหลายฉบับ","ใช้คำราชาศัพท์ให้ดูมีเกียรติ"], a:0, e:"การบอกว่ามาในฐานะพ่อคนหนึ่ง ทำให้ผู้ฟังรู้สึกเป็นพวกเดียวกัน จึงคล้อยตามได้ง่ายขึ้น"},
+ {t:"หลักการฟังสารที่ให้ความรู้", q:"หลังฟังสารที่ให้ความรู้จบแล้ว ควรปฏิบัติอย่างไรจึงจะนำความรู้ไปใช้ได้", o:["จดบันทึกสั้น ๆ เพื่อเป็นความรู้และนำไปใช้","ลืมเรื่องนั้นไปเลย","เล่าต่อโดยเติมความคิดเห็นของตัวเอง","ขอให้ผู้พูดพูดซ้ำทั้งหมด"], a:0, e:"หลักของสารที่ให้ความรู้คือจับประเด็นสำคัญ จำแนกข้อเท็จจริงกับข้อคิดเห็น แล้วจดบันทึกสั้น ๆ"},
+ {t:"มารยาท", q:"ผู้บรรยายเปิดโอกาสให้ซักถาม ผู้ฟังควรทำอย่างไร", o:["ตะโกนถามจากที่นั่งทันที","ยกมือถามอย่างสุภาพ และกล่าวขอบคุณทุกครั้ง","รอถามผู้บรรยายหลังงานจบเท่านั้น","ไม่ถามเพราะกลัวเสียเวลา"], a:1, e:"การยกมืออย่างสุภาพและกล่าวขอบคุณเป็นการให้เกียรติผู้พูดและผู้ฟังคนอื่น"},
+ {t:"มารยาท", q:"ข้อใดเป็นพฤติกรรมที่ไม่ควรปฏิบัติขณะฟังการบรรยาย", o:["สบตาผู้พูดอย่างสุภาพ","จดประเด็นสำคัญและข้อสงสัย","ปรบมือบ่อย ๆ ระหว่างที่ผู้พูดกำลังพูด","มาถึงก่อนเวลาเริ่มงาน"], a:2, e:"การปรบมือบ่อยเกินไปรบกวนสมาธิของผู้อื่น ส่วนข้ออื่นเป็นมารยาทที่ควรปฏิบัติ"}
+];
+var app=document.getElementById("app"), i=0, score=0, streak=0, right=0, missed=[];
+
+function start(){
+  i=0;score=0;streak=0;right=0;missed=[];
+  app.innerHTML='<div class="hero"><h1>ด่านวิจารณญาณ</h1><p>เกมฟังและดูอย่างมีวิจารณญาณ ๑๐ ข้อ สำหรับ ม.๕</p></div>'+
+  '<ul class="rules"><li>ตอบถูกได้ข้อละ ๑๐ คะแนน</li><li>ตอบถูกติดกัน ตั้งแต่ข้อที่ ๓ ขึ้นไป รับโบนัสเพิ่ม</li><li>อ่านเฉลยทุกข้อ แล้วดูว่าพลาดตรงไหนตอนจบ</li></ul>'+
+  '<button class="btn" id="go">เริ่มเกม</button>';
+  document.getElementById("go").onclick=show;
+}
+
+function show(){
+  var d=Q[i];
+  var h='<div class="hud"><b>ข้อ '+(i+1)+'/10</b><div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="'+i+'"><i style="width:'+(i*10)+'%"></i></div><b>'+score+' คะแนน</b></div>';
+  h+='<div class="streak" id="st">'+(streak>=2?'ติดกัน '+streak+' ข้อ':'')+'</div>';
+  h+='<span class="chip">'+d.t+'</span><div class="msg"><div class="q">'+d.q+'</div>'+(d.quote?'<div class="quote">'+d.quote+'</div>':'')+'</div><div class="opts" id="opts">';
+  d.o.forEach(function(t,k){h+='<button class="opt" data-k="'+k+'">'+t+'<span class="mark"></span></button>';});
+  h+='</div><div id="fb"></div>';
+  app.innerHTML=h;
+  var bs=app.querySelectorAll(".opt");
+  bs.forEach(function(b){b.onclick=function(){pick(+b.dataset.k,bs);};});
+  window.scrollTo(0,0);
+}
+
+function pick(k,bs){
+  var d=Q[i], ok=(k===d.a), gain=0;
+  bs.forEach(function(b,n){
+    b.disabled=true;
+    if(n===d.a){b.classList.add("ok");b.querySelector(".mark").textContent="✓";}
+    else if(n===k){b.classList.add("bad");b.querySelector(".mark").textContent="✗";}
+  });
+  if(ok){streak++;right++;gain=10+(streak>=3?Math.min(streak-2,3)*2:0);score+=gain;}
+  else{streak=0;missed.push(i);}
+  var fb=document.getElementById("fb");
+  fb.innerHTML='<div class="fb '+(ok?'ok':'bad')+'"><strong>'+(ok?'ถูกต้อง +'+gain+' คะแนน':'ยังไม่ใช่ข้อนี้')+'</strong><br>'+d.e+'</div><div class="next"><button class="btn" id="nx">'+(i<9?'ข้อต่อไป':'ดูผลคะแนน')+'</button></div>';
+  var nx=document.getElementById("nx");
+  nx.onclick=function(){i++; if(i<10){show();}else{end();}};
+  nx.focus();
+}
+
+function end(){
+  var r=right>=9?"นักวิเคราะห์ระดับเทพ":right>=7?"ผู้ฟังที่มีวิจารณญาณ":right>=5?"กำลังฝึกฝีมือ":"ทบทวนอีกนิดนะ";
+  var h='<div class="hero"><h2>'+r+'</h2><div class="score">'+score+' คะแนน</div><p>ตอบถูก '+right+' จาก 10 ข้อ</p></div>';
+  if(missed.length){
+    h+='<div class="review"><h2 style="font-size:1.1rem;margin-top:14px">ข้อที่ควรทบทวน</h2>';
+    missed.forEach(function(n){h+='<div><b>ข้อ '+(n+1)+'</b> '+Q[n].t+'<br>คำตอบที่ถูก: '+Q[n].o[Q[n].a]+'<br>'+Q[n].e+'</div>';});
+    h+='</div>';
+  } else { h+='<p>ตอบถูกทุกข้อเลย ลองชวนเพื่อนมาเล่นแข่งกันดู</p>'; }
+  h+='<p style="margin-top:20px"><button class="btn" id="again">เล่นอีกครั้ง</button></p>';
+  app.innerHTML=h;
+  document.getElementById("again").onclick=start;
+  window.scrollTo(0,0);
+}
+start();
+</script>
+</body>
+</html>
