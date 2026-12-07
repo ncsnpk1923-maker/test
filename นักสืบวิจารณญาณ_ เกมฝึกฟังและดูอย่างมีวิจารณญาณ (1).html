@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>นักสืบวิจารณญาณ: เกมฝึกฟังและดูอย่างมีวิจารณญาณ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFF1F7;--card:#FFFFFF;--ink:#3B2A35;--mute:#7A6372;--pri:#AD1457;--priText:#FFFFFF;--ok:#2E7D32;--okBg:#E3F4E4;--bad:#C62828;--badBg:#FDE4E4;--line:#F3C6D9;--sun:#FFB300;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#241824;--card:#33222F;--ink:#FBEAF2;--mute:#CDAFC0;--pri:#F06292;--priText:#2A1020;--ok:#9CD67F;--okBg:#23361F;--bad:#FF8A80;--badBg:#43201F;--line:#5A3A52}}
+:root[data-theme="dark"]{--bg:#241824;--card:#33222F;--ink:#FBEAF2;--mute:#CDAFC0;--pri:#F06292;--priText:#2A1020;--ok:#9CD67F;--okBg:#23361F;--bad:#FF8A80;--badBg:#43201F;--line:#5A3A52}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Sarabun','TH Sarabun New',Tahoma,sans-serif;font-size:19px;line-height:1.5;min-height:100vh}
+main{max-width:640px;margin:0 auto;padding:20px 18px 40px}
+h1{font-size:2.3rem;line-height:1.15;margin:.3em 0 .2em;font-weight:800;color:var(--pri)}
+p{margin:.4em 0}
+.muted{color:var(--mute)}
+button{font:inherit;cursor:pointer;border:0}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.btn{background:var(--pri);color:var(--priText);font-weight:800;font-size:1.15rem;padding:.7em 1.6em;border-radius:999px}
+.btn:active{transform:scale(.97)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.lives{display:flex;gap:4px}
+.lives svg{width:34px;height:34px;transition:transform .3s,opacity .3s,filter .3s}
+.lives svg.dead{opacity:.35;filter:grayscale(1);transform:rotate(25deg) scale(.8)}
+.score{font-weight:800;font-size:1.2rem}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:6px}
+.bar i{display:block;height:100%;background:var(--pri);width:0;transition:width .3s}
+.round{font-weight:600;color:var(--mute);margin-bottom:10px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:22px 20px}
+.q{font-size:1.45rem;font-weight:600;line-height:1.4;margin:0 0 6px}
+.hint{color:var(--mute);margin-bottom:16px}
+.opts{display:grid;gap:12px;margin-top:14px}
+.opt{background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:14px 16px;text-align:left;font-size:1.1rem;font-weight:600}
+.opt:hover:not(:disabled){border-color:var(--pri)}
+.opt.ok{background:var(--okBg);border-color:var(--ok);color:var(--ok)}
+.opt.bad{background:var(--badBg);border-color:var(--bad);color:var(--bad)}
+.opts.two{grid-template-columns:1fr 1fr}
+.fb{margin-top:16px;padding:14px 16px;border-radius:16px}
+.fb.ok{background:var(--okBg)}.fb.bad{background:var(--badBg)}
+.fb b{display:block;font-size:1.2rem}
+.next{margin-top:14px;text-align:right}
+.hero{display:flex;align-items:center;gap:14px}
+.hero svg{flex:none;width:120px;height:140px}
+.rank{font-size:1.7rem;font-weight:800;color:var(--pri)}
+.big{font-size:3rem;font-weight:800;line-height:1}
+.rules{padding-left:1.2em;margin:.6em 0 1.2em}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.sm{background:var(--bg);color:var(--pri);border:2px solid var(--line);border-radius:999px;padding:4px 14px;font-weight:600;font-size:.95rem}
+.center{text-align:center}
+@media (max-width:460px){.opts.two{grid-template-columns:1fr}h1{font-size:1.9rem}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+var FL=function(c,m){var p='';for(var i=0;i<8;i++)p+='<ellipse cx="100" cy="52" rx="22" ry="40" fill="#'+c+'" stroke="#fff" stroke-width="4" transform="rotate('+(i*45)+' 100 100)"/>';return '<svg viewBox="0 0 200 200" aria-hidden="true">'+p+'<circle cx="100" cy="100" r="26" fill="#'+(m||'FFD54F')+'" stroke="#fff" stroke-width="4"/></svg>'};
+var DETECTIVE='<svg viewBox="0 0 200 230" aria-hidden="true"><path d="M30 230Q30 165 100 165Q170 165 170 230Z" fill="#AD1457"/><rect x="88" y="150" width="24" height="22" fill="#FFCC99"/><circle cx="100" cy="100" r="56" fill="#FFD9B3"/><path d="M42 98Q38 30 100 30Q162 30 158 98Q138 62 100 66Q62 62 42 98Z" fill="#3E2723"/><circle cx="78" cy="106" r="7" fill="#3E2723"/><circle cx="122" cy="106" r="7" fill="#3E2723"/><path d="M84 128Q100 148 116 128" stroke="#5D4037" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="150" cy="150" r="26" fill="#fff" fill-opacity=".5" stroke="#FFB300" stroke-width="8"/><path d="M168 170L192 198" stroke="#FFB300" stroke-width="10" stroke-linecap="round"/><path d="M40 40L160 40L150 24L50 24Z" fill="#7E57C2"/><rect x="38" y="36" width="124" height="10" rx="5" fill="#5E35B1"/></svg>';
+var FACT=['ข้อเท็จจริง','ข้อคิดเห็น'],TRUST=['น่าเชื่อถือ','ควรตรวจสอบก่อน'];
+var Q=[
+{r:'ด่านที่ 1: แยกข้อเท็จจริงกับข้อคิดเห็น',h:'ข้อความนี้เป็นอะไร',t:'“น้ำบริสุทธิ์เดือดที่ 100 องศาเซลเซียส ที่ระดับน้ำทะเล”',o:FACT,a:0,e:'พิสูจน์ได้ด้วยการทดลอง จึงเป็นข้อเท็จจริง'},
+{r:'ด่านที่ 1: แยกข้อเท็จจริงกับข้อคิดเห็น',h:'ข้อความนี้เป็นอะไร',t:'“ภูเก็ตเป็นจังหวัดที่สวยที่สุดในประเทศไทย”',o:FACT,a:1,e:'คำว่า “สวยที่สุด” ขึ้นอยู่กับความรู้สึกของแต่ละคน จึงเป็นข้อคิดเห็น'},
+{r:'ด่านที่ 1: แยกข้อเท็จจริงกับข้อคิดเห็น',h:'ข้อความนี้เป็นอะไร',t:'“กรุงเทพมหานครเป็นเมืองหลวงของประเทศไทย”',o:FACT,a:0,e:'ตรวจสอบได้จากข้อมูลทางราชการ จึงเป็นข้อเท็จจริง'},
+{r:'ด่านที่ 1: แยกข้อเท็จจริงกับข้อคิดเห็น',h:'ข้อความนี้เป็นอะไร',t:'“พรุ่งนี้ฝนคงจะตกหนัก”',o:FACT,a:1,e:'คำว่า “คงจะ” เป็นการคาดคะเน ยังไม่เกิดขึ้นจริง จึงเป็นข้อคิดเห็น'},
+{r:'ด่านที่ 1: แยกข้อเท็จจริงกับข้อคิดเห็น',h:'ข้อความนี้เป็นอะไร',t:'“โลกโคจรรอบดวงอาทิตย์”',o:FACT,a:0,e:'เป็นความจริงทางวิทยาศาสตร์ที่พิสูจน์ได้'},
+{r:'ด่านที่ 1: แยกข้อเท็จจริงกับข้อคิดเห็น',h:'ข้อความนี้เป็นอะไร',t:'“หนังเรื่องนี้น่าดูกว่าเรื่องอื่นทุกเรื่อง”',o:FACT,a:1,e:'การเปรียบเทียบว่า “น่าดูกว่า” เป็นความชอบส่วนตัว จึงเป็นข้อคิดเห็น'},
+{r:'ด่านที่ 2: ตรวจความน่าเชื่อถือของสาร',h:'สารนี้ควรเชื่อหรือไม่',t:'“ด่วน! ดื่มน้ำมะนาวอุ่นหายมะเร็ง 100% แชร์ก่อนโดนลบ”',o:TRUST,a:1,e:'ภาษาเร่งเร้า อ้างผลเกินจริง และไม่มีแหล่งอ้างอิง ควรตรวจสอบก่อน'},
+{r:'ด่านที่ 2: ตรวจความน่าเชื่อถือของสาร',h:'สารนี้ควรเชื่อหรือไม่',t:'ประกาศพยากรณ์อากาศจากกรมอุตุนิยมวิทยา มีแผนที่และเวลาอัปเดตกำกับ',o:TRUST,a:0,e:'ผู้ส่งสารเป็นหน่วยงานที่รับผิดชอบโดยตรง และระบุข้อมูลชัดเจน'},
+{r:'ด่านที่ 2: ตรวจความน่าเชื่อถือของสาร',h:'สารนี้ควรเชื่อหรือไม่',t:'เพจไม่ระบุตัวตน: “หมอลับเผย ยานี้ใช้แล้วผอม 10 โลใน 3 วัน”',o:TRUST,a:1,e:'ไม่ทราบผู้ส่งสาร ไม่มีหลักฐาน และสัญญาผลเกินจริง'},
+{r:'ด่านที่ 2: ตรวจความน่าเชื่อถือของสาร',h:'สารนี้ควรเชื่อหรือไม่',t:'บทความวิชาการ ระบุชื่อผู้เขียน สถาบัน และอ้างอิงงานวิจัย',o:TRUST,a:0,e:'ตรวจสอบที่มาได้ และมีหลักฐานสนับสนุน'},
+{r:'ด่านที่ 2: ตรวจความน่าเชื่อถือของสาร',h:'สารนี้ควรเชื่อหรือไม่',t:'ข่าวไม่มีวันที่ ไม่ระบุแหล่งข่าว พาดหัวตัวใหญ่ใช้คำรุนแรง',o:TRUST,a:1,e:'ขาดที่มาและเวลา และใช้ภาษาปลุกอารมณ์ ควรตรวจสอบก่อนเชื่อหรือแชร์'},
+{r:'ด่านที่ 3: เลือกคำวิจารณ์ที่เหมาะสม',h:'ข้อใดเป็นการวิจารณ์ที่ดี',o:['“คลิปนี้ข้อมูลชัดเจน มีแหล่งอ้างอิง แต่ควรเพิ่มสถิติล่าสุด”','“คลิปนี้ไร้สาระ คนทำไม่มีความรู้เลย”'],a:0,sh:1,e:'วิจารณ์ที่เนื้อหา มีเหตุผล และเสนอแนะ ไม่ใช้อารมณ์'},
+{r:'ด่านที่ 3: เลือกคำวิจารณ์ที่เหมาะสม',h:'ข้อใดเป็นการวิจารณ์ที่ดี',o:['“ผู้พูดแต่งตัวไม่สวย เนื้อหาเลยไม่น่าฟัง”','“ผู้พูดยกตัวอย่างเข้าใจง่าย แต่พูดเร็วไปเล็กน้อย”'],a:1,sh:1,e:'พิจารณาที่การนำเสนอและเนื้อหา ไม่ใช่รูปลักษณ์ของบุคคล'},
+{r:'ด่านที่ 3: เลือกคำวิจารณ์ที่เหมาะสม',h:'ข้อใดเป็นการวิจารณ์ที่ดี',o:['“ฉันไม่ชอบเรื่องนี้ มันจึงห่วย”','“เรื่องนี้ปมขัดแย้งชัดเจน แต่ตอนจบรวบรัดเกินไป ผู้ชมจึงไม่เห็นผลของการตัดสินใจ”'],a:1,sh:1,e:'มีเหตุผลรองรับ ไม่ตัดสินตามความชอบส่วนตัว'},
+{r:'ด่านที่ 4: มารยาทในการฟังและดู',h:'ควรทำอย่างไร',t:'ผู้พูดกำลังบรรยายอยู่ แต่คุณไม่เห็นด้วยกับบางประเด็น',o:['จดประเด็นไว้ แล้วซักถามเมื่อถึงเวลาที่เหมาะสม','พูดแทรกทันทีที่ไม่เห็นด้วย'],a:0,sh:1,e:'การรอจังหวะซักถามเป็นมารยาทที่ดีและทำให้ผู้พูดไม่เสียสมาธิ'},
+{r:'ด่านที่ 4: มารยาทในการฟังและดู',h:'ควรทำอย่างไร',t:'ไปชมการแสดงในหอประชุมของโรงเรียน',o:['ปิดเสียงมือถือ และขออนุญาตก่อนบันทึกภาพ','เปิดแฟลชถ่ายวิดีโอ แล้วโพสต์ทันที'],a:0,sh:1,e:'ไม่รบกวนผู้อื่น และเคารพสิทธิ์ของผู้แสดงกับผู้จัด'}
+];
+var app=document.getElementById('app'),S,SND=true;
+function plain(t){return t.replace(/[“”]/g,'')}
+function pickVoice(){var all=speechSynthesis.getVoices().filter(function(x){return /^th/i.test(x.lang.replace('_','-'))});var bad=/pattara|niwat|\bmale\b/i;var f=all.filter(function(x){return /kanya|narisa|premwadee|female|หญิง|google/i.test(x.name)&&!bad.test(x.name)})[0];return f||all.filter(function(x){return !bad.test(x.name)})[0]||all[0]}
+if(window.speechSynthesis)speechSynthesis.getVoices();
+function say(t,f){if(!(SND||f)||!window.speechSynthesis)return;try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(plain(t));u.lang='th-TH';u.rate=.9;u.pitch=1.2;var v=pickVoice();if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function best(){try{return +localStorage.getItem('dv-best')||0}catch(e){return 0}}
+function saveBest(v){try{localStorage.setItem('dv-best',v)}catch(e){}}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function home(){app.innerHTML='<div class="hero"><div>'+DETECTIVE+'</div><div><h1>นักสืบวิจารณญาณ</h1><p class="muted">ฝึกฟังและดูอย่างมีวิจารณญาณ ชั้น ม.5</p></div></div><div class="card"><p><b>วิธีเล่น</b></p><ol class="rules"><li>ตอบ 16 ข้อ ใน 4 ด่าน</li><li>มีดอกไม้ 3 ดอก ตอบผิดดอกไม้จะเหี่ยวไป 1 ดอก</li><li>ตอบถูกต่อเนื่องได้โบนัสคะแนน</li><li>มีเสียงผู้หญิงอ่านโจทย์และให้กำลังใจ ปิดได้ด้วยปุ่ม “เสียง”</li></ol><p class="muted">คะแนนสูงสุดของคุณ: '+best()+'</p><p class="center"><button class="btn" id="go">เริ่มสืบสวน</button></p></div>';document.getElementById('go').onclick=start}
+function start(){S={i:0,score:0,lives:3,streak:0,qs:Q.map(function(q){return Object.assign({},q)})};show()}
+function livesHtml(){var h='';for(var i=0;i<3;i++)h+=FL(i<S.lives?'F06292':'9E9E9E').replace('<svg','<svg class="'+(i<S.lives?'':'dead')+'"');return h}
+function show(){var q=S.qs[S.i],idx=q.sh?shuffle([0,1]):[0,1],correct=q.sh?idx.indexOf(q.a):q.a;
+var two=!q.sh&&!q.t?'':'';var cls=(q.sh)?'opts':'opts two';
+app.innerHTML='<div class="top"><div class="lives" role="img" aria-label="ดอกไม้ที่เหลือ '+S.lives+' ดอก">'+livesHtml()+'</div><div class="score">'+S.score+' คะแนน</div></div><div class="bar"><i style="width:'+(S.i/Q.length*100)+'%"></i></div><div class="round">'+q.r+' (ข้อ '+(S.i+1)+'/'+Q.length+')</div><div class="card"><p class="hint">'+q.h+'</p>'+(q.t?'<p class="q">'+q.t+'</p>':'')+'<div class="'+cls+'" id="opts">'+idx.map(function(k,n){return '<button class="opt" data-n="'+n+'">'+q.o[k]+'</button>'}).join('')+'</div><div class="tools"><button class="sm" id="rd">ฟังโจทย์อีกครั้ง</button><button class="sm" id="sn">เสียง: '+(SND?'เปิด':'ปิด')+'</button></div><div id="fb"></div></div>';
+var bs=app.querySelectorAll('.opt');
+var qt=q.h+' '+(q.t||'')+' ตัวเลือก ก '+bs[0].textContent+' ตัวเลือก ข '+bs[1].textContent;
+document.getElementById('rd').onclick=function(){say(qt,1)};
+var sn=document.getElementById('sn');sn.onclick=function(){SND=!SND;if(!SND&&window.speechSynthesis)speechSynthesis.cancel();sn.textContent='เสียง: '+(SND?'เปิด':'ปิด')};
+say(qt);
+bs.forEach(function(b){b.onclick=function(){answer(+b.dataset.n,correct,q,bs)}})}
+function answer(n,correct,q,bs){bs.forEach(function(b){b.disabled=true});var ok=n==correct;bs[correct].classList.add('ok');
+if(ok){S.streak++;var gain=10+Math.min(S.streak-1,5)*2;S.score+=gain}else{bs[n].classList.add('bad');S.lives--;S.streak=0}
+var last=S.i==Q.length-1||S.lives==0;
+document.getElementById('fb').innerHTML='<div class="fb '+(ok?'ok':'bad')+'"><b>'+(ok?'เก่งมากค่ะ! +'+(10+Math.min(S.streak-1,5)*2):'ลองใหม่อีกครั้งนะคะ')+'</b>'+q.e+'</div><div class="tools" style="margin-top:8px"><button class="sm" id="rf">ฟังคำอธิบาย</button></div><div class="next"><button class="btn" id="nx">'+(last?'ดูผลการสืบสวน':'ข้อต่อไป')+'</button></div>';
+document.getElementById('rf').onclick=function(){say(q.e,1)};say((ok?'เก่งมากค่ะ ':'ลองใหม่อีกครั้งนะคะ ')+q.e);
+var nb=document.getElementById('nx');nb.focus({preventScroll:true});nb.onclick=function(){if(window.speechSynthesis)speechSynthesis.cancel();S.i++;last?end():show()};
+var lv=app.querySelector('.lives');lv.innerHTML=livesHtml()}
+function end(){var done=S.lives>0,pct=S.score,r=S.score>=170?'ปรมาจารย์วิจารณญาณ':S.score>=110?'นักวิเคราะห์มือโปร':S.score>=50?'นักสืบฝึกหัด':'ผู้เริ่มต้นสืบสวน';
+var nb=S.score>best();if(nb)saveBest(S.score);
+app.innerHTML='<div class="card center"><div style="width:90px;margin:0 auto">'+FL(done?'FFB300':'9E9E9E','E91E63')+'</div><p class="muted">'+(done?'สืบสวนครบทุกด่านแล้ว':'ดอกไม้เหี่ยวหมดแล้ว')+'</p><p class="big">'+S.score+'</p><p class="muted">คะแนน'+(nb?' (สถิติใหม่)':'')+'</p><p class="rank">'+r+'</p><p>'+(done?'คุณแยกแยะและประเมินสารได้ดี ลองเล่นอีกครั้งเพื่อทำคะแนนให้สูงขึ้น':'ทบทวนเรื่องข้อเท็จจริง ข้อคิดเห็น และความน่าเชื่อถือ แล้วลองใหม่อีกครั้ง')+'</p><p><button class="btn" id="again">เล่นอีกครั้ง</button></p></div>';document.getElementById('again').onclick=start}
+home();
+</script>
+</body>
+</html>
